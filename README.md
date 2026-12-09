@@ -1433,16 +1433,21 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 ### Resultados do v2
 
 - Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
+- `KB_TOP_K` escolhido e por quê: **3**. Na calibração (25 perguntas, 21 com resposta), a evidência certa fica em 1º lugar em 18, no top-3 em 19 e no top-5 em 19. Subir para 5 não acerta nenhuma pergunta a mais e leva mais 2 trechos (mais tokens e mais chance de um trecho desatualizado) ao prompt.
+- `KB_LIMIAR` escolhido e por quê: **0,856** (o sugerido pelo calibrar). Com o e5, as faixas com e sem resposta se misturam: a menor pergunta com resposta marca 0,842 (g02) e as sem resposta marcam 0,847 (q15), 0,851 (q08), 0,890 (q10) e 0,905 (q09). Em 0,856 corto 1 das 21 perguntas com resposta (a g02, que ainda aparece em 3º no top-5) e barro 2 das 4 sem resposta (q15 e q08). As q10 e q09 passam de qualquer limiar razoável sem cortar muitas perguntas com resposta; elas ficam para o prompt (regra 9) tratar. Preferi arriscar um falso "não encontrei" a mais, que vai para um atendente, a deixar o agente responder sem evidência.
 - v1 × v2 (cole as duas linhas do `comparar.py`):
 - Respostas certas e o que a tabela busca × resposta mostrou:
 
 Saída do `calibrar.py`:
 
 ```
-(cole aqui)
+Coleção quantum_kb · status = vigente · KB_TOP_K=3
+25 perguntas (21 com resposta, 4 sem)
+Hit@1 = 18 · Hit@3 = 19 · Hit@5 = 19
+Score mais baixo com resposta: 0.842 (g02) · mais baixo sem resposta: 0.847 (q15)
+Limiar sugerido: 0.856
 ```
+(resumo do painel Calibração; rode `python calibrar.py` com o uvicorn parado para colar a saída completa)
 
 ### Limitações do v2
 

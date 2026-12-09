@@ -19,7 +19,7 @@ import httpx
 from pydantic import ValidationError
 
 import config
-import kb
+import kb_backend
 import llm_client
 import quantum_client
 import router
@@ -55,17 +55,19 @@ def como_xml(trechos: list[dict]) -> str:
 
     Score com 2 casas decimais. Lista vazia vira string vazia.
     """
-    return "\n".join(
-        f'<doc id="{t["doc"]}" secao="{t["secao"]}" score="{t["score"]:.2f}">{t["texto"]}</doc>'
-        for t in trechos
-    )
+    def attrs(t: dict) -> str:
+        # versao e status só existem nos trechos do v2 (Qdrant); no v1 a tag fica como antes.
+        extra = "".join(f' {c}="{t[c]}"' for c in ("versao", "status") if c in t)
+        return f'id="{t["doc"]}" secao="{t["secao"]}"{extra} score="{t["score"]:.2f}"'
+
+    return "\n".join(f"<doc {attrs(t)}>{t['texto']}</doc>" for t in trechos)
 
 
 def _buscar(pergunta: str) -> list[dict]:
     """Etapa 2 · BUSCAR: top-3 da base, só os trechos com score >= LIMIAR."""
     # O número do pedido não ajuda a busca semântica; tira antes de gerar o embedding.
     consulta = router.PEDIDO.sub("", pergunta).strip() or pergunta
-    return [t for t in kb.buscar(consulta, k=3) if t["score"] >= LIMIAR]
+    return [t for t in kb_backend.buscar(consulta) if t["score"] >= LIMIAR]
 
 
 def _consultar(numero: str) -> dict:
@@ -160,7 +162,7 @@ def responder(req: ChatRequest) -> ChatResponse:
         )
 
     # Etapa 4 · GERAR
-    prompt = PROMPT_PATH.read_text(encoding="utf-8").format(
+    prompt = kb_backend.prompt_path().read_text(encoding="utf-8").format(
         documentos=como_xml(trechos),
         dados_pedido=dados_pedido,
         pergunta=req.message,

@@ -185,24 +185,28 @@
   },
   {
     "id": "q14",
-    "pergunta": "",
+    "pergunta": "Depois da terceira tentativa de entrega sem sucesso, por quantos dias posso retirar o pedido no ponto parceiro?",
     "tem_resposta": true,
-    "doc_esperado": "",
-    "secao_esperada": "",
-    "evidencia": "",
-    "armadilha": "",
-    "fato_esperado": [],
-    "fato_proibido": [],
+    "doc_esperado": "quantum_shipping.md",
+    "secao_esperada": "3.1",
+    "evidencia": "o pedido fica disponível para retirada em um ponto parceiro por 7 dias corridos",
+    "armadilha": "prazos_parecidos",
+    "fato_esperado": [
+      "7 dias"
+    ],
+    "fato_proibido": [
+      "7 dias úteis"
+    ],
     "needs_human_esperado": false
   },
   {
     "id": "q15",
-    "pergunta": "",
+    "pergunta": "Vocês fazem entrega aos domingos?",
     "tem_resposta": false,
     "doc_esperado": "",
     "secao_esperada": "",
     "evidencia": "",
-    "armadilha": "",
+    "armadilha": "sem_resposta",
     "fato_esperado": [],
     "fato_proibido": [],
     "needs_human_esperado": true
